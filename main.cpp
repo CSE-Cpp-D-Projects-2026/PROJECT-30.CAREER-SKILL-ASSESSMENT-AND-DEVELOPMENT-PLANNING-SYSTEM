@@ -268,6 +268,16 @@ void addskill()
     cin>>sk.minlevel;
     cout<<"Enter the maximum proficiency level : ";
     cin>>sk.maxlevel;
+    while(sk.minlevel<=0 || sk.maxlevel<=0 || sk.minlevel>sk.maxlevel)
+    {
+    cout<<"Invalid proficiency range! Enter again."<<endl;
+
+    cout<<"Enter the minimum proficiency level : ";
+    cin>>sk.minlevel;
+
+    cout<<"Enter the maximum proficiency level : ";
+    cin>>sk.maxlevel;
+    }
     cin.ignore();
     cout<<"Enter the assessment method : ";
     getline(cin,sk.assessmentmethod);
@@ -466,7 +476,7 @@ void skillcatalogue()
     
 }
 
-class careerrole
+class careerrolemanagement
 {
     public:
     int rid;
@@ -475,10 +485,10 @@ class careerrole
     string rexperience;
     string reducation;
 };
-vector<careerrole>management;
+vector<careerrolemanagement>management;
 void addr()
 {
-    careerrole c;
+    careerrolemanagement c;
     cout<<"Enter New role ID :";
     cin>>c.rid;
     for(int i=0;i<management.size();i++)
@@ -1108,16 +1118,28 @@ void calculateskillgap()
                     cout<<"Invalid Level! Enter Again: ";
                     cin>>target;
                 }
-
+                int latestIndex=-1;
                 for(int k=0;k<assessments.size();k++)
                 {
-                    if(assessments[k]->studentid==sid &&
-                       assessments[k]->skillid==sk_id)
+                    if(assessments[k]->studentid==sid && assessments[k]->skillid==sk_id)
                     {
-                        score=assessments[k]->score;
-                        assessed=1;
+                        if(latestIndex==-1 ||assessments[k]->assessmentdate > assessments[latestIndex]->assessmentdate)
+                        {
+                            latestIndex=k;
+                        }
+                        else if(assessments[k]->assessmentdate == assessments[latestIndex]->assessmentdate && assessments[k]->assessmenttype=="Faculty")
+                        {
+                            latestIndex=k;
+                        }
                     }
+
                 }
+
+if(latestIndex!=-1)
+{
+    score=assessments[latestIndex]->score;
+    assessed=1;
+}
 
                 gapskillid.push_back(sk_id);
                 gaprequiredlevel.push_back(target);
@@ -1706,17 +1728,22 @@ void developmentprogressreport()
     {
         int first=-1,last=-1,assessed=0;
 
+        int firstIndex=-1;
+        int lastIndex=-1;
         for(int j=0;j<assessments.size();j++)
         {
-            if(assessments[j]->studentid==sid &&
-               assessments[j]->skillid==skills[i].skillid)
+            if(assessments[j]->studentid==sid &&assessments[j]->skillid==skills[i].skillid)
             {
-                if(assessed==0)
-                {
+                 if(firstIndex==-1 ||assessments[j]->assessmentdate < assessments[firstIndex]->assessmentdate)
+                  {
                     first=assessments[j]->score;
+                    firstIndex=j;
                 }
-
-                last=assessments[j]->score;
+                if(lastIndex==-1 ||assessments[j]->assessmentdate > assessments[lastIndex]->assessmentdate)
+                {
+                    last=assessments[j]->score;
+                    lastIndex=j;
+                }
                 assessed++;
             }
         }
